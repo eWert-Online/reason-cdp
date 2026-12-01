@@ -35577,6 +35577,63 @@ module Target = struct
   end
   [@@ocaml.doc {desc|Activates (focuses) the target. |desc}]
 
+  module LoadTarget = struct
+    module Response : sig
+      type result = Types.assoc
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = Types.assoc [@@deriving yojson]
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Params = struct
+      type t = {
+        targetId : Types.Target.TargetID.t;
+            [@key "targetId"] [@ocaml.doc "No description provided"]
+      }
+      [@@deriving yojson]
+
+      let make ~targetId () = { targetId }
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+        params : Params.t;
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId ~params id =
+        { id; method_ = "Target.loadTarget"; sessionId; params }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Starts loading an unloaded tab target without focusing it and returns
+without waiting for the load to finish. Does nothing if the tab is already
+loaded, is loading, or crashed. |desc}]
+
   module AttachToTarget = struct
     module Response : sig
       type result = {
@@ -37011,6 +37068,71 @@ module Tethering = struct
 end
 
 module Tracing = struct
+  module Clone = struct
+    module Response : sig
+      type result = {
+        stream : Types.IO.StreamHandle.t;
+            [@key "stream"]
+            [@ocaml.doc
+              "A handle of the stream that holds the snapshot as an uncompressed\n\
+               Perfetto protobuf trace, regardless of the session's \
+               `streamFormat` and\n\
+               `streamCompression`."]
+      }
+
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = {
+        stream : Types.IO.StreamHandle.t;
+            [@key "stream"]
+            [@ocaml.doc
+              "A handle of the stream that holds the snapshot as an uncompressed\n\
+               Perfetto protobuf trace, regardless of the session's \
+               `streamFormat` and\n\
+               `streamCompression`."]
+      }
+      [@@deriving yojson]
+
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId id =
+        { id; method_ = "Tracing.clone"; sessionId }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Returns a snapshot of the trace data recorded so far by the active tracing
+session, without stopping it. Data sources are flushed before the snapshot
+is taken. |desc}]
+
   module End = struct
     module Response : sig
       type result = Types.assoc
@@ -37053,6 +37175,68 @@ module Tracing = struct
     end
   end
   [@@ocaml.doc {desc|Stop trace events collection. |desc}]
+
+  module Flush = struct
+    module Response : sig
+      type result = {
+        success : bool;
+            [@key "success"]
+            [@ocaml.doc
+              "Whether all data sources acknowledged the flush before it timed \
+               out."]
+      }
+
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = {
+        success : bool;
+            [@key "success"]
+            [@ocaml.doc
+              "Whether all data sources acknowledged the flush before it timed \
+               out."]
+      }
+      [@@deriving yojson]
+
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId id =
+        { id; method_ = "Tracing.flush"; sessionId }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Flushes the data sources of the active tracing session into its trace
+buffer, e.g. to make data sources that only emit data when flushed (such as
+heap profilers) take a snapshot. The flushed data is part of the trace
+returned by `end` or `clone`. |desc}]
 
   module GetCategories = struct
     module Response : sig
