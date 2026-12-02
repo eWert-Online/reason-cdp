@@ -13834,16 +13834,19 @@ respective variables to be undefined, even if previously overridden. |desc}]
     end
 
     module Params = struct
-      type setdevicemetricsoverride_scrollbartype = [ `overlay | `default ]
+      type setdevicemetricsoverride_scrollbartype =
+        [ `overlay | `classic | `default ]
 
       let setdevicemetricsoverride_scrollbartype_of_yojson = function
         | `String "overlay" -> `overlay
+        | `String "classic" -> `classic
         | `String "default" -> `default
         | `String s -> failwith ("unknown enum: " ^ s)
         | _ -> failwith "unknown enum type"
 
       let yojson_of_setdevicemetricsoverride_scrollbartype = function
         | `overlay -> `String "overlay"
+        | `classic -> `String "classic"
         | `default -> `String "default"
 
       type setdevicemetricsoverride_viewportmeta = [ `enable | `default ]
