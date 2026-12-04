@@ -21704,7 +21704,6 @@ and Network : sig
       | `FailedToUnwrapKey
       | `SessionDeletedDuringRefresh
       | `CrossOriginRegistrationSiteNotIncluded
-      | `InvalidPreProvisionedKeyInitiatorMissing
       | `PreProvisionedKeyAccessNotGranted
       | `PreProvisionedKeyNotFound
       | `AttestationCertificationError
@@ -26332,7 +26331,6 @@ end = struct
       | `FailedToUnwrapKey
       | `SessionDeletedDuringRefresh
       | `CrossOriginRegistrationSiteNotIncluded
-      | `InvalidPreProvisionedKeyInitiatorMissing
       | `PreProvisionedKeyAccessNotGranted
       | `PreProvisionedKeyNotFound
       | `AttestationCertificationError
@@ -26424,7 +26422,6 @@ end = struct
       | `FailedToUnwrapKey
       | `SessionDeletedDuringRefresh
       | `CrossOriginRegistrationSiteNotIncluded
-      | `InvalidPreProvisionedKeyInitiatorMissing
       | `PreProvisionedKeyAccessNotGranted
       | `PreProvisionedKeyNotFound
       | `AttestationCertificationError
@@ -26533,8 +26530,6 @@ end = struct
       | `String "SessionDeletedDuringRefresh" -> `SessionDeletedDuringRefresh
       | `String "CrossOriginRegistrationSiteNotIncluded" ->
           `CrossOriginRegistrationSiteNotIncluded
-      | `String "InvalidPreProvisionedKeyInitiatorMissing" ->
-          `InvalidPreProvisionedKeyInitiatorMissing
       | `String "PreProvisionedKeyAccessNotGranted" ->
           `PreProvisionedKeyAccessNotGranted
       | `String "PreProvisionedKeyNotFound" -> `PreProvisionedKeyNotFound
@@ -26649,8 +26644,6 @@ end = struct
       | `SessionDeletedDuringRefresh -> `String "SessionDeletedDuringRefresh"
       | `CrossOriginRegistrationSiteNotIncluded ->
           `String "CrossOriginRegistrationSiteNotIncluded"
-      | `InvalidPreProvisionedKeyInitiatorMissing ->
-          `String "InvalidPreProvisionedKeyInitiatorMissing"
       | `PreProvisionedKeyAccessNotGranted ->
           `String "PreProvisionedKeyAccessNotGranted"
       | `PreProvisionedKeyNotFound -> `String "PreProvisionedKeyNotFound"
