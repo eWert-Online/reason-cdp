@@ -3119,6 +3119,38 @@ and Audits : sig
        having DOM content likely to be occluded by that inset."]
   end
 
+  and WebMCPToolRejectionReason : sig
+    type _webmcptoolrejectionreason =
+      [ `Unspecified | `Security | `Throttling | `Quality | `ScanPending ]
+
+    val _webmcptoolrejectionreason_of_yojson :
+      Yojson.Basic.t -> _webmcptoolrejectionreason
+
+    val yojson_of__webmcptoolrejectionreason :
+      _webmcptoolrejectionreason -> Yojson.Basic.t
+
+    type t = _webmcptoolrejectionreason
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Represents the reason a set of WebMCP script tools was rejected."]
+  end
+
+  and WebMCPToolRejectionIssueDetails : sig
+    type t = {
+      reason : WebMCPToolRejectionReason.t;
+          [@key "reason"] [@ocaml.doc "Reason why the tool set was rejected."]
+      toolNames : string list;
+          [@key "toolNames"] [@ocaml.doc "Names of the rejected tools."]
+      frameId : Page.FrameId.t;
+          [@key "frameId"]
+          [@ocaml.doc "The frame that declared the rejected tools."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Details for issues about WebMCP script tools that were rejected and not\n\
+       exposed to an agent."]
+  end
+
   and InspectorIssueCode : sig
     type _inspectorissuecode =
       [ `CookieIssue
@@ -3152,7 +3184,8 @@ and Audits : sig
       | `EmailVerificationRequestIssue
       | `LazyLoadImageIssue
       | `WebInstallIssue
-      | `ViewportFitCoverMissingSafeAreaInsetTopIssue ]
+      | `ViewportFitCoverMissingSafeAreaInsetTopIssue
+      | `WebMCPToolRejectionIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -3305,6 +3338,10 @@ and Audits : sig
       viewportFitCoverMissingSafeAreaInsetTopIssueDetails :
         ViewportFitCoverMissingSafeAreaInsetTopIssueDetails.t option;
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+          [@key "webMCPToolRejectionIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
@@ -6866,6 +6903,76 @@ end = struct
        having DOM content likely to be occluded by that inset."]
   end
 
+  and WebMCPToolRejectionReason : sig
+    type _webmcptoolrejectionreason =
+      [ `Unspecified | `Security | `Throttling | `Quality | `ScanPending ]
+
+    val _webmcptoolrejectionreason_of_yojson :
+      Yojson.Basic.t -> _webmcptoolrejectionreason
+
+    val yojson_of__webmcptoolrejectionreason :
+      _webmcptoolrejectionreason -> Yojson.Basic.t
+
+    type t = _webmcptoolrejectionreason
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Represents the reason a set of WebMCP script tools was rejected."]
+  end = struct
+    type _webmcptoolrejectionreason =
+      [ `Unspecified | `Security | `Throttling | `Quality | `ScanPending ]
+
+    let _webmcptoolrejectionreason_of_yojson = function
+      | `String "Unspecified" -> `Unspecified
+      | `String "Security" -> `Security
+      | `String "Throttling" -> `Throttling
+      | `String "Quality" -> `Quality
+      | `String "ScanPending" -> `ScanPending
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of__webmcptoolrejectionreason = function
+      | `Unspecified -> `String "Unspecified"
+      | `Security -> `String "Security"
+      | `Throttling -> `String "Throttling"
+      | `Quality -> `String "Quality"
+      | `ScanPending -> `String "ScanPending"
+
+    type t = _webmcptoolrejectionreason
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Represents the reason a set of WebMCP script tools was rejected."]
+  end
+
+  and WebMCPToolRejectionIssueDetails : sig
+    type t = {
+      reason : WebMCPToolRejectionReason.t;
+          [@key "reason"] [@ocaml.doc "Reason why the tool set was rejected."]
+      toolNames : string list;
+          [@key "toolNames"] [@ocaml.doc "Names of the rejected tools."]
+      frameId : Page.FrameId.t;
+          [@key "frameId"]
+          [@ocaml.doc "The frame that declared the rejected tools."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Details for issues about WebMCP script tools that were rejected and not\n\
+       exposed to an agent."]
+  end = struct
+    type t = {
+      reason : WebMCPToolRejectionReason.t;
+          [@key "reason"] [@ocaml.doc "Reason why the tool set was rejected."]
+      toolNames : string list;
+          [@key "toolNames"] [@ocaml.doc "Names of the rejected tools."]
+      frameId : Page.FrameId.t;
+          [@key "frameId"]
+          [@ocaml.doc "The frame that declared the rejected tools."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc
+      "Details for issues about WebMCP script tools that were rejected and not\n\
+       exposed to an agent."]
+  end
+
   and InspectorIssueCode : sig
     type _inspectorissuecode =
       [ `CookieIssue
@@ -6899,7 +7006,8 @@ end = struct
       | `EmailVerificationRequestIssue
       | `LazyLoadImageIssue
       | `WebInstallIssue
-      | `ViewportFitCoverMissingSafeAreaInsetTopIssue ]
+      | `ViewportFitCoverMissingSafeAreaInsetTopIssue
+      | `WebMCPToolRejectionIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -6943,7 +7051,8 @@ end = struct
       | `EmailVerificationRequestIssue
       | `LazyLoadImageIssue
       | `WebInstallIssue
-      | `ViewportFitCoverMissingSafeAreaInsetTopIssue ]
+      | `ViewportFitCoverMissingSafeAreaInsetTopIssue
+      | `WebMCPToolRejectionIssue ]
 
     let _inspectorissuecode_of_yojson = function
       | `String "CookieIssue" -> `CookieIssue
@@ -6983,6 +7092,7 @@ end = struct
       | `String "WebInstallIssue" -> `WebInstallIssue
       | `String "ViewportFitCoverMissingSafeAreaInsetTopIssue" ->
           `ViewportFitCoverMissingSafeAreaInsetTopIssue
+      | `String "WebMCPToolRejectionIssue" -> `WebMCPToolRejectionIssue
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -7024,6 +7134,7 @@ end = struct
       | `WebInstallIssue -> `String "WebInstallIssue"
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue ->
           `String "ViewportFitCoverMissingSafeAreaInsetTopIssue"
+      | `WebMCPToolRejectionIssue -> `String "WebMCPToolRejectionIssue"
 
     type t = _inspectorissuecode
     [@@deriving yojson]
@@ -7175,6 +7286,10 @@ end = struct
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
+      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+          [@key "webMCPToolRejectionIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
     }
     [@@deriving yojson]
     [@@ocaml.doc
@@ -7321,6 +7436,10 @@ end = struct
       viewportFitCoverMissingSafeAreaInsetTopIssueDetails :
         ViewportFitCoverMissingSafeAreaInsetTopIssueDetails.t option;
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+          [@key "webMCPToolRejectionIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
