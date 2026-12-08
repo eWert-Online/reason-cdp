@@ -3044,7 +3044,11 @@ and Audits : sig
       | `StartUrlInvalid
       | `ManifestMissingNameOrShortName
       | `ManifestMissingId
-      | `NoManifest ]
+      | `NoManifest
+      | `ManifestNetworkError
+      | `ManifestParsingError
+      | `ManifestInvalidContentType
+      | `ManifestRedirectNotAllowed ]
 
     val _webinstallissuereason_of_yojson :
       Yojson.Basic.t -> _webinstallissuereason
@@ -6743,7 +6747,11 @@ end = struct
       | `StartUrlInvalid
       | `ManifestMissingNameOrShortName
       | `ManifestMissingId
-      | `NoManifest ]
+      | `NoManifest
+      | `ManifestNetworkError
+      | `ManifestParsingError
+      | `ManifestInvalidContentType
+      | `ManifestRedirectNotAllowed ]
 
     val _webinstallissuereason_of_yojson :
       Yojson.Basic.t -> _webinstallissuereason
@@ -6759,7 +6767,11 @@ end = struct
       | `StartUrlInvalid
       | `ManifestMissingNameOrShortName
       | `ManifestMissingId
-      | `NoManifest ]
+      | `NoManifest
+      | `ManifestNetworkError
+      | `ManifestParsingError
+      | `ManifestInvalidContentType
+      | `ManifestRedirectNotAllowed ]
 
     let _webinstallissuereason_of_yojson = function
       | `String "ManifestParsingOrNetworkError" ->
@@ -6769,6 +6781,10 @@ end = struct
           `ManifestMissingNameOrShortName
       | `String "ManifestMissingId" -> `ManifestMissingId
       | `String "NoManifest" -> `NoManifest
+      | `String "ManifestNetworkError" -> `ManifestNetworkError
+      | `String "ManifestParsingError" -> `ManifestParsingError
+      | `String "ManifestInvalidContentType" -> `ManifestInvalidContentType
+      | `String "ManifestRedirectNotAllowed" -> `ManifestRedirectNotAllowed
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -6780,6 +6796,10 @@ end = struct
           `String "ManifestMissingNameOrShortName"
       | `ManifestMissingId -> `String "ManifestMissingId"
       | `NoManifest -> `String "NoManifest"
+      | `ManifestNetworkError -> `String "ManifestNetworkError"
+      | `ManifestParsingError -> `String "ManifestParsingError"
+      | `ManifestInvalidContentType -> `String "ManifestInvalidContentType"
+      | `ManifestRedirectNotAllowed -> `String "ManifestRedirectNotAllowed"
 
     type t = _webinstallissuereason
     [@@deriving yojson] [@@ocaml.doc "No description provided"]
@@ -29347,6 +29367,7 @@ and Page : sig
       | `compute_pressure
       | `controlled_frame
       | `cross_origin_isolated
+      | `cross_origin_storage
       | `deferred_fetch
       | `deferred_fetch_minimal
       | `device_attributes
@@ -30745,6 +30766,7 @@ end = struct
       | `compute_pressure
       | `controlled_frame
       | `cross_origin_isolated
+      | `cross_origin_storage
       | `deferred_fetch
       | `deferred_fetch_minimal
       | `device_attributes
@@ -30866,6 +30888,7 @@ end = struct
       | `compute_pressure
       | `controlled_frame
       | `cross_origin_isolated
+      | `cross_origin_storage
       | `deferred_fetch
       | `deferred_fetch_minimal
       | `device_attributes
@@ -30974,6 +30997,7 @@ end = struct
       | `String "compute-pressure" -> `compute_pressure
       | `String "controlled-frame" -> `controlled_frame
       | `String "cross-origin-isolated" -> `cross_origin_isolated
+      | `String "cross-origin-storage" -> `cross_origin_storage
       | `String "deferred-fetch" -> `deferred_fetch
       | `String "deferred-fetch-minimal" -> `deferred_fetch_minimal
       | `String "device-attributes" -> `device_attributes
@@ -31089,6 +31113,7 @@ end = struct
       | `compute_pressure -> `String "compute-pressure"
       | `controlled_frame -> `String "controlled-frame"
       | `cross_origin_isolated -> `String "cross-origin-isolated"
+      | `cross_origin_storage -> `String "cross-origin-storage"
       | `deferred_fetch -> `String "deferred-fetch"
       | `deferred_fetch_minimal -> `String "deferred-fetch-minimal"
       | `device_attributes -> `String "device-attributes"

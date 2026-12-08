@@ -1,6 +1,6 @@
 {
   "name": "cdp",
-  "version": "0.0.1763548",
+  "version": "0.0.1765323",
   "description": "Chrome Devtools Protocol Types for OCaml",
   "license": "MIT",
   "repository": {
