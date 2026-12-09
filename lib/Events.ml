@@ -3122,6 +3122,20 @@ module Page = struct
       | `selectSingle -> `String "selectSingle"
       | `selectMultiple -> `String "selectMultiple"
 
+    type filechooseropened_type = [ `openFile | `saveFile | `directory ]
+
+    let filechooseropened_type_of_yojson = function
+      | `String "openFile" -> `openFile
+      | `String "saveFile" -> `saveFile
+      | `String "directory" -> `directory
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of_filechooseropened_type = function
+      | `openFile -> `String "openFile"
+      | `saveFile -> `String "saveFile"
+      | `directory -> `String "directory"
+
     type result = {
       frameId : Types.Page.FrameId.t;
           [@key "frameId"] [@ocaml.doc "Id of the frame containing input node."]
@@ -3132,6 +3146,23 @@ module Page = struct
           [@ocaml.doc
             "Input node id. Only present for file choosers opened via an \
              `<input type=\"file\">` element."]
+      type_ : filechooseropened_type option;
+          [@key "type"]
+          [@yojson.option]
+          [@ocaml.doc
+            "File chooser dialog type. Only present when intercepted in the \
+             browser\n\
+             via `Page.setInterceptFileChooserDialog` with `mode`."]
+      requestId : string option;
+          [@key "requestId"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Identifier for this file chooser request, to be passed back to\n\
+             `Page.handleFileChooser`. Only present when intercepted in the \
+             browser\n\
+             via `Page.setInterceptFileChooserDialog` with `mode: \"handle\"` \
+             (and no\n\
+             session on the target uses `mode: \"cancel\"`)."]
     }
     [@@deriving yojson]
 

@@ -22936,12 +22936,22 @@ and overrideNetworkState commands, which can be used together to the same effect
                conditions can be configured by leaving the urlPattern for the \
                conditions empty. These global conditions are\n\
                also applied for throttling of p2p connections."]
+        blockP2P : bool option;
+            [@key "blockP2P"]
+            [@yojson.option]
+            [@ocaml.doc
+              "True to block P2P/WebRTC traffic (e.g. ICE/STUN/TURN)."]
       }
       [@@deriving yojson]
 
       let make ?offline ?emulateOfflineServiceWorker ~matchedNetworkConditions
-          () =
-        { offline; emulateOfflineServiceWorker; matchedNetworkConditions }
+          ?blockP2P () =
+        {
+          offline;
+          emulateOfflineServiceWorker;
+          matchedNetworkConditions;
+          blockP2P;
+        }
     end
 
     module Request = struct
@@ -31401,19 +31411,75 @@ https://html.spec.whatwg.org/multipage/system-state.html#rph-automation |desc}]
     end
 
     module Params = struct
+      type setinterceptfilechooserdialog_mode = [ `handle | `cancel ]
+
+      let setinterceptfilechooserdialog_mode_of_yojson = function
+        | `String "handle" -> `handle
+        | `String "cancel" -> `cancel
+        | `String s -> failwith ("unknown enum: " ^ s)
+        | _ -> failwith "unknown enum type"
+
+      let yojson_of_setinterceptfilechooserdialog_mode = function
+        | `handle -> `String "handle"
+        | `cancel -> `String "cancel"
+
       type t = {
         enabled : bool; [@key "enabled"] [@ocaml.doc "No description provided"]
         cancel : bool option;
             [@key "cancel"]
             [@yojson.option]
             [@ocaml.doc
-              "If true, cancels the dialog by emitting relevant events (if any)\n\
-               in addition to not showing it if the interception is enabled\n\
-               (default: false)."]
+              "Deprecated: use `mode: \"cancel\"` instead. If true, cancels \
+               the dialog\n\
+               by emitting relevant events (if any) in addition to not showing \
+               it if\n\
+               the interception is enabled (default: false). Cannot be specified\n\
+               together with `mode`."]
+        mode : setinterceptfilechooserdialog_mode option;
+            [@key "mode"]
+            [@yojson.option]
+            [@ocaml.doc
+              "Intercepts file chooser requests in the browser process instead \
+               of the\n\
+               renderer, allowing both `<input type=\"file\">` and File System \
+               Access\n\
+               pickers (`showOpenFilePicker`, `showSaveFilePicker`,\n\
+               `showDirectoryPicker`) to be intercepted. \
+               `Page.fileChooserOpened` omits\n\
+               `backendNodeId` when `mode` is specified.\n\
+               - `handle`: emits `Page.fileChooserOpened` with `requestId` and \
+               waits\n\
+              \  for `Page.handleFileChooser` to accept or cancel the dialog.\n\
+               - `cancel`: emits `Page.fileChooserOpened` without `requestId` \
+               and\n\
+              \  cancels the dialog immediately.\n\
+               When omitted, falls back to legacy renderer-side interception. \
+               When\n\
+               multiple sessions on the same target specify `mode`,\n\
+               `Page.fileChooserOpened` is broadcast to all of them; if any \
+               session\n\
+               uses `mode: \"cancel\"`, `Page.fileChooserOpened` is emitted \
+               without\n\
+               `requestId` and the dialog is canceled immediately; otherwise \
+               the first\n\
+               `Page.handleFileChooser` response wins and the chooser is \
+               canceled once\n\
+               all participating sessions disable interception, call \
+               `Page.disable`, or\n\
+               disconnect. Mixing `mode` with legacy interception across \
+               different\n\
+               sessions on the same target is rejected with an error. If another\n\
+               intercepted chooser opens while one is pending, the earlier \
+               pending\n\
+               chooser is canceled (concurrent `<input type=\"file\">` \
+               requests are\n\
+               instead rejected before interception). `mode: \"handle\"` \
+               requires local\n\
+               file access permissions. Ignored when `enabled` is false."]
       }
       [@@deriving yojson]
 
-      let make ~enabled ?cancel () = { enabled; cancel }
+      let make ~enabled ?cancel ?mode () = { enabled; cancel; mode }
     end
 
     module Request = struct
@@ -31439,6 +31505,104 @@ https://html.spec.whatwg.org/multipage/system-state.html#rph-automation |desc}]
     {desc|Intercept file chooser requests and transfer control to protocol clients.
 When file chooser interception is enabled, native file chooser dialog is not shown.
 Instead, a protocol event `Page.fileChooserOpened` is emitted. |desc}]
+
+  module HandleFileChooser = struct
+    module Response : sig
+      type result = Types.assoc
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = Types.assoc [@@deriving yojson]
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Params = struct
+      type handlefilechooser_action = [ `accept | `cancel ]
+
+      let handlefilechooser_action_of_yojson = function
+        | `String "accept" -> `accept
+        | `String "cancel" -> `cancel
+        | `String s -> failwith ("unknown enum: " ^ s)
+        | _ -> failwith "unknown enum type"
+
+      let yojson_of_handlefilechooser_action = function
+        | `accept -> `String "accept"
+        | `cancel -> `String "cancel"
+
+      type t = {
+        requestId : string;
+            [@key "requestId"]
+            [@ocaml.doc
+              "Identifier from `Page.fileChooserOpened` for the file chooser \
+               request\n\
+               to handle."]
+        action : handlefilechooser_action;
+            [@key "action"]
+            [@ocaml.doc
+              "Action to take: 'accept' to select `paths` (canceling the \
+               dialog if the\n\
+               paths cannot be selected for the requested dialog type) or \
+               'cancel' to\n\
+               dismiss the dialog."]
+        paths : string list option;
+            [@key "paths"]
+            [@yojson.option]
+            [@ocaml.doc
+              "Non-empty array of absolute file or directory paths to select \
+               when\n\
+               action is 'accept'. The paths must not contain '.' or '..' \
+               components\n\
+               or null characters. On Windows, their components must not end \
+               with a\n\
+               dot or a space, a colon is only allowed in the drive letter, \
+               and the\n\
+               Win32 file and device namespace prefixes are not allowed. \
+               Required for\n\
+               `accept` and ignored for `cancel`."]
+      }
+      [@@deriving yojson]
+
+      let make ~requestId ~action ?paths () = { requestId; action; paths }
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+        params : Params.t;
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId ~params id =
+        { id; method_ = "Page.handleFileChooser"; sessionId; params }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Accepts or cancels a file chooser dialog that was intercepted via
+`Page.setInterceptFileChooserDialog` with `mode: "handle"`. When
+`action` is `accept` for a directory picker, the follow-up directory
+confirmation prompt is also accepted. Restricted-directory dialogs and
+permission requests made later by the page are not affected. |desc}]
 
   module SetPrerenderingAllowed = struct
     module Response : sig
