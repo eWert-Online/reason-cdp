@@ -22048,6 +22048,16 @@ and Network : sig
           [@key "disableCache"] [@ocaml.doc "No description provided"]
       includeCredentials : bool;
           [@key "includeCredentials"] [@ocaml.doc "No description provided"]
+      loaderId : LoaderId.t option;
+          [@key "loaderId"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Loader id of the document to get the resource for. If specified, \
+             the\n\
+             command fails unless that document is still the current document of\n\
+             the frame. If omitted, the resource is fetched on behalf of \
+             whichever\n\
+             document is current in the frame. Ignored for worker targets."]
     }
     [@@deriving yojson]
     [@@ocaml.doc
@@ -27201,6 +27211,16 @@ end = struct
           [@key "disableCache"] [@ocaml.doc "No description provided"]
       includeCredentials : bool;
           [@key "includeCredentials"] [@ocaml.doc "No description provided"]
+      loaderId : LoaderId.t option;
+          [@key "loaderId"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Loader id of the document to get the resource for. If specified, \
+             the\n\
+             command fails unless that document is still the current document of\n\
+             the frame. If omitted, the resource is fetched on behalf of \
+             whichever\n\
+             document is current in the frame. Ignored for worker targets."]
     }
     [@@deriving yojson]
     [@@ocaml.doc
@@ -27212,6 +27232,16 @@ end = struct
           [@key "disableCache"] [@ocaml.doc "No description provided"]
       includeCredentials : bool;
           [@key "includeCredentials"] [@ocaml.doc "No description provided"]
+      loaderId : LoaderId.t option;
+          [@key "loaderId"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Loader id of the document to get the resource for. If specified, \
+             the\n\
+             command fails unless that document is still the current document of\n\
+             the frame. If omitted, the resource is fetched on behalf of \
+             whichever\n\
+             document is current in the frame. Ignored for worker targets."]
     }
     [@@deriving yojson]
     [@@ocaml.doc
