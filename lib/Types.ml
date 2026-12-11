@@ -3155,6 +3155,84 @@ and Audits : sig
        exposed to an agent."]
   end
 
+  and BuiltInAIApi : sig
+    type _builtinaiapi =
+      [ `Translator
+      | `LanguageDetector
+      | `LanguageModel
+      | `Summarizer
+      | `Writer
+      | `Rewriter
+      | `Proofreader ]
+
+    val _builtinaiapi_of_yojson : Yojson.Basic.t -> _builtinaiapi
+    val yojson_of__builtinaiapi : _builtinaiapi -> Yojson.Basic.t
+
+    type t = _builtinaiapi
+    [@@deriving yojson]
+    [@@ocaml.doc "Identifies which Built-in AI API reported a BuiltInAIIssue."]
+  end
+
+  and BuiltInAIIssueReason : sig
+    type _builtinaiissuereason =
+      [ `UnsupportedLanguage
+      | `UnsupportedDevice
+      | `DisallowedByPolicy
+      | `InvalidStoragePartition
+      | `Offline
+      | `DataSaverEnabled
+      | `MeteredConnectionBlocked
+      | `DownloadFailed
+      | `InsufficientDiskSpace
+      | `LanguagePackLimitExceeded
+      | `ServiceLimitExceeded
+      | `InitializationFailed ]
+
+    val _builtinaiissuereason_of_yojson :
+      Yojson.Basic.t -> _builtinaiissuereason
+
+    val yojson_of__builtinaiissuereason :
+      _builtinaiissuereason -> Yojson.Basic.t
+
+    type t = _builtinaiissuereason
+    [@@deriving yojson]
+    [@@ocaml.doc "Represents the reason a Built-in AI API operation failed."]
+  end
+
+  and BuiltInAIIssueDetails : sig
+    type t = {
+      api : BuiltInAIApi.t;
+          [@key "api"]
+          [@ocaml.doc "The Built-in AI API that reported this issue."]
+      reason : BuiltInAIIssueReason.t;
+          [@key "reason"]
+          [@ocaml.doc
+            "Specific failure category for the Built-in AI operation."]
+      sourceLanguage : string option;
+          [@key "sourceLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 source language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      targetLanguage : string option;
+          [@key "targetLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 target language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The JavaScript source location where the Built-in AI call \
+             originated.\n\
+             Omitted when the call stack location is unavailable or incomplete\n\
+             (no valid 1-based line and column)."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "This issue reports a failure from a Built-in AI API."]
+  end
+
   and InspectorIssueCode : sig
     type _inspectorissuecode =
       [ `CookieIssue
@@ -3189,7 +3267,8 @@ and Audits : sig
       | `LazyLoadImageIssue
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
-      | `WebMCPToolRejectionIssue ]
+      | `WebMCPToolRejectionIssue
+      | `BuiltInAIIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -3344,8 +3423,13 @@ and Audits : sig
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
-      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+      webMCPToolRejectionIssueDetails :
+        WebMCPToolRejectionIssueDetails.t option;
           [@key "webMCPToolRejectionIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      builtInAIIssueDetails : BuiltInAIIssueDetails.t option;
+          [@key "builtInAIIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
@@ -6993,6 +7077,197 @@ end = struct
        exposed to an agent."]
   end
 
+  and BuiltInAIApi : sig
+    type _builtinaiapi =
+      [ `Translator
+      | `LanguageDetector
+      | `LanguageModel
+      | `Summarizer
+      | `Writer
+      | `Rewriter
+      | `Proofreader ]
+
+    val _builtinaiapi_of_yojson : Yojson.Basic.t -> _builtinaiapi
+    val yojson_of__builtinaiapi : _builtinaiapi -> Yojson.Basic.t
+
+    type t = _builtinaiapi
+    [@@deriving yojson]
+    [@@ocaml.doc "Identifies which Built-in AI API reported a BuiltInAIIssue."]
+  end = struct
+    type _builtinaiapi =
+      [ `Translator
+      | `LanguageDetector
+      | `LanguageModel
+      | `Summarizer
+      | `Writer
+      | `Rewriter
+      | `Proofreader ]
+
+    let _builtinaiapi_of_yojson = function
+      | `String "Translator" -> `Translator
+      | `String "LanguageDetector" -> `LanguageDetector
+      | `String "LanguageModel" -> `LanguageModel
+      | `String "Summarizer" -> `Summarizer
+      | `String "Writer" -> `Writer
+      | `String "Rewriter" -> `Rewriter
+      | `String "Proofreader" -> `Proofreader
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of__builtinaiapi = function
+      | `Translator -> `String "Translator"
+      | `LanguageDetector -> `String "LanguageDetector"
+      | `LanguageModel -> `String "LanguageModel"
+      | `Summarizer -> `String "Summarizer"
+      | `Writer -> `String "Writer"
+      | `Rewriter -> `String "Rewriter"
+      | `Proofreader -> `String "Proofreader"
+
+    type t = _builtinaiapi
+    [@@deriving yojson]
+    [@@ocaml.doc "Identifies which Built-in AI API reported a BuiltInAIIssue."]
+  end
+
+  and BuiltInAIIssueReason : sig
+    type _builtinaiissuereason =
+      [ `UnsupportedLanguage
+      | `UnsupportedDevice
+      | `DisallowedByPolicy
+      | `InvalidStoragePartition
+      | `Offline
+      | `DataSaverEnabled
+      | `MeteredConnectionBlocked
+      | `DownloadFailed
+      | `InsufficientDiskSpace
+      | `LanguagePackLimitExceeded
+      | `ServiceLimitExceeded
+      | `InitializationFailed ]
+
+    val _builtinaiissuereason_of_yojson :
+      Yojson.Basic.t -> _builtinaiissuereason
+
+    val yojson_of__builtinaiissuereason :
+      _builtinaiissuereason -> Yojson.Basic.t
+
+    type t = _builtinaiissuereason
+    [@@deriving yojson]
+    [@@ocaml.doc "Represents the reason a Built-in AI API operation failed."]
+  end = struct
+    type _builtinaiissuereason =
+      [ `UnsupportedLanguage
+      | `UnsupportedDevice
+      | `DisallowedByPolicy
+      | `InvalidStoragePartition
+      | `Offline
+      | `DataSaverEnabled
+      | `MeteredConnectionBlocked
+      | `DownloadFailed
+      | `InsufficientDiskSpace
+      | `LanguagePackLimitExceeded
+      | `ServiceLimitExceeded
+      | `InitializationFailed ]
+
+    let _builtinaiissuereason_of_yojson = function
+      | `String "UnsupportedLanguage" -> `UnsupportedLanguage
+      | `String "UnsupportedDevice" -> `UnsupportedDevice
+      | `String "DisallowedByPolicy" -> `DisallowedByPolicy
+      | `String "InvalidStoragePartition" -> `InvalidStoragePartition
+      | `String "Offline" -> `Offline
+      | `String "DataSaverEnabled" -> `DataSaverEnabled
+      | `String "MeteredConnectionBlocked" -> `MeteredConnectionBlocked
+      | `String "DownloadFailed" -> `DownloadFailed
+      | `String "InsufficientDiskSpace" -> `InsufficientDiskSpace
+      | `String "LanguagePackLimitExceeded" -> `LanguagePackLimitExceeded
+      | `String "ServiceLimitExceeded" -> `ServiceLimitExceeded
+      | `String "InitializationFailed" -> `InitializationFailed
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of__builtinaiissuereason = function
+      | `UnsupportedLanguage -> `String "UnsupportedLanguage"
+      | `UnsupportedDevice -> `String "UnsupportedDevice"
+      | `DisallowedByPolicy -> `String "DisallowedByPolicy"
+      | `InvalidStoragePartition -> `String "InvalidStoragePartition"
+      | `Offline -> `String "Offline"
+      | `DataSaverEnabled -> `String "DataSaverEnabled"
+      | `MeteredConnectionBlocked -> `String "MeteredConnectionBlocked"
+      | `DownloadFailed -> `String "DownloadFailed"
+      | `InsufficientDiskSpace -> `String "InsufficientDiskSpace"
+      | `LanguagePackLimitExceeded -> `String "LanguagePackLimitExceeded"
+      | `ServiceLimitExceeded -> `String "ServiceLimitExceeded"
+      | `InitializationFailed -> `String "InitializationFailed"
+
+    type t = _builtinaiissuereason
+    [@@deriving yojson]
+    [@@ocaml.doc "Represents the reason a Built-in AI API operation failed."]
+  end
+
+  and BuiltInAIIssueDetails : sig
+    type t = {
+      api : BuiltInAIApi.t;
+          [@key "api"]
+          [@ocaml.doc "The Built-in AI API that reported this issue."]
+      reason : BuiltInAIIssueReason.t;
+          [@key "reason"]
+          [@ocaml.doc
+            "Specific failure category for the Built-in AI operation."]
+      sourceLanguage : string option;
+          [@key "sourceLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 source language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      targetLanguage : string option;
+          [@key "targetLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 target language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The JavaScript source location where the Built-in AI call \
+             originated.\n\
+             Omitted when the call stack location is unavailable or incomplete\n\
+             (no valid 1-based line and column)."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "This issue reports a failure from a Built-in AI API."]
+  end = struct
+    type t = {
+      api : BuiltInAIApi.t;
+          [@key "api"]
+          [@ocaml.doc "The Built-in AI API that reported this issue."]
+      reason : BuiltInAIIssueReason.t;
+          [@key "reason"]
+          [@ocaml.doc
+            "Specific failure category for the Built-in AI operation."]
+      sourceLanguage : string option;
+          [@key "sourceLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 source language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      targetLanguage : string option;
+          [@key "targetLanguage"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The requested BCP 47 target language tag. Omitted for APIs without\n\
+             language pairs or when empty."]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc
+            "The JavaScript source location where the Built-in AI call \
+             originated.\n\
+             Omitted when the call stack location is unavailable or incomplete\n\
+             (no valid 1-based line and column)."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "This issue reports a failure from a Built-in AI API."]
+  end
+
   and InspectorIssueCode : sig
     type _inspectorissuecode =
       [ `CookieIssue
@@ -7027,7 +7302,8 @@ end = struct
       | `LazyLoadImageIssue
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
-      | `WebMCPToolRejectionIssue ]
+      | `WebMCPToolRejectionIssue
+      | `BuiltInAIIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -7072,7 +7348,8 @@ end = struct
       | `LazyLoadImageIssue
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
-      | `WebMCPToolRejectionIssue ]
+      | `WebMCPToolRejectionIssue
+      | `BuiltInAIIssue ]
 
     let _inspectorissuecode_of_yojson = function
       | `String "CookieIssue" -> `CookieIssue
@@ -7113,6 +7390,7 @@ end = struct
       | `String "ViewportFitCoverMissingSafeAreaInsetTopIssue" ->
           `ViewportFitCoverMissingSafeAreaInsetTopIssue
       | `String "WebMCPToolRejectionIssue" -> `WebMCPToolRejectionIssue
+      | `String "BuiltInAIIssue" -> `BuiltInAIIssue
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -7155,6 +7433,7 @@ end = struct
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue ->
           `String "ViewportFitCoverMissingSafeAreaInsetTopIssue"
       | `WebMCPToolRejectionIssue -> `String "WebMCPToolRejectionIssue"
+      | `BuiltInAIIssue -> `String "BuiltInAIIssue"
 
     type t = _inspectorissuecode
     [@@deriving yojson]
@@ -7306,8 +7585,13 @@ end = struct
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
-      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+      webMCPToolRejectionIssueDetails :
+        WebMCPToolRejectionIssueDetails.t option;
           [@key "webMCPToolRejectionIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      builtInAIIssueDetails : BuiltInAIIssueDetails.t option;
+          [@key "builtInAIIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
@@ -7458,8 +7742,13 @@ end = struct
           [@key "viewportFitCoverMissingSafeAreaInsetTopIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
-      webMCPToolRejectionIssueDetails : WebMCPToolRejectionIssueDetails.t option;
+      webMCPToolRejectionIssueDetails :
+        WebMCPToolRejectionIssueDetails.t option;
           [@key "webMCPToolRejectionIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      builtInAIIssueDetails : BuiltInAIIssueDetails.t option;
+          [@key "builtInAIIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
