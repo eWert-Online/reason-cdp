@@ -22137,7 +22137,9 @@ and Network : sig
       | `AttestationCertificationError
       | `AttestationSigningError
       | `FederatedRegistrationRedirected
-      | `CrossSiteRefreshSessionConfig ]
+      | `CrossSiteRefreshSessionConfig
+      | `PreProvisionedKeyInUse
+      | `PreProvisionedKeyDeletedDuringRegistration ]
 
     val _deviceboundsessionfetchresult_of_yojson :
       Yojson.Basic.t -> _deviceboundsessionfetchresult
@@ -26774,7 +26776,9 @@ end = struct
       | `AttestationCertificationError
       | `AttestationSigningError
       | `FederatedRegistrationRedirected
-      | `CrossSiteRefreshSessionConfig ]
+      | `CrossSiteRefreshSessionConfig
+      | `PreProvisionedKeyInUse
+      | `PreProvisionedKeyDeletedDuringRegistration ]
 
     val _deviceboundsessionfetchresult_of_yojson :
       Yojson.Basic.t -> _deviceboundsessionfetchresult
@@ -26865,7 +26869,9 @@ end = struct
       | `AttestationCertificationError
       | `AttestationSigningError
       | `FederatedRegistrationRedirected
-      | `CrossSiteRefreshSessionConfig ]
+      | `CrossSiteRefreshSessionConfig
+      | `PreProvisionedKeyInUse
+      | `PreProvisionedKeyDeletedDuringRegistration ]
 
     let _deviceboundsessionfetchresult_of_yojson = function
       | `String "Success" -> `Success
@@ -26978,6 +26984,9 @@ end = struct
           `FederatedRegistrationRedirected
       | `String "CrossSiteRefreshSessionConfig" ->
           `CrossSiteRefreshSessionConfig
+      | `String "PreProvisionedKeyInUse" -> `PreProvisionedKeyInUse
+      | `String "PreProvisionedKeyDeletedDuringRegistration" ->
+          `PreProvisionedKeyDeletedDuringRegistration
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -27092,6 +27101,9 @@ end = struct
           `String "FederatedRegistrationRedirected"
       | `CrossSiteRefreshSessionConfig ->
           `String "CrossSiteRefreshSessionConfig"
+      | `PreProvisionedKeyInUse -> `String "PreProvisionedKeyInUse"
+      | `PreProvisionedKeyDeletedDuringRegistration ->
+          `String "PreProvisionedKeyDeletedDuringRegistration"
 
     type t = _deviceboundsessionfetchresult
     [@@deriving yojson]
