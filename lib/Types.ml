@@ -2926,41 +2926,6 @@ and Audits : sig
        registrations being ignored."]
   end
 
-  and UserReidentificationIssueType : sig
-    type _userreidentificationissuetype =
-      [ `BlockedFrameNavigation | `BlockedSubresource | `NoisedCanvasReadback ]
-
-    val _userreidentificationissuetype_of_yojson :
-      Yojson.Basic.t -> _userreidentificationissuetype
-
-    val yojson_of__userreidentificationissuetype :
-      _userreidentificationissuetype -> Yojson.Basic.t
-
-    type t = _userreidentificationissuetype
-    [@@deriving yojson] [@@ocaml.doc "No description provided"]
-  end
-
-  and UserReidentificationIssueDetails : sig
-    type t = {
-      type_ : UserReidentificationIssueType.t;
-          [@key "type"] [@ocaml.doc "No description provided"]
-      request : AffectedRequest.t option;
-          [@key "request"]
-          [@yojson.option]
-          [@ocaml.doc
-            "Applies to BlockedFrameNavigation and BlockedSubresource issue \
-             types."]
-      sourceCodeLocation : SourceCodeLocation.t option;
-          [@key "sourceCodeLocation"]
-          [@yojson.option]
-          [@ocaml.doc "Applies to NoisedCanvasReadback issue type."]
-    }
-    [@@deriving yojson]
-    [@@ocaml.doc
-      "This issue warns about uses of APIs that may be considered misuse to\n\
-       re-identify users."]
-  end
-
   and PermissionElementIssueType : sig
     type _permissionelementissuetype =
       [ `InvalidType
@@ -3259,7 +3224,6 @@ and Audits : sig
       | `SRIMessageSignatureIssue
       | `UnencodedDigestIssue
       | `ConnectionAllowlistIssue
-      | `UserReidentificationIssue
       | `PermissionElementIssue
       | `PerformanceIssue
       | `SelectivePermissionsInterventionIssue
@@ -3385,11 +3349,6 @@ and Audits : sig
       connectionAllowlistIssueDetails :
         ConnectionAllowlistIssueDetails.t option;
           [@key "connectionAllowlistIssueDetails"]
-          [@yojson.option]
-          [@ocaml.doc "No description provided"]
-      userReidentificationIssueDetails :
-        UserReidentificationIssueDetails.t option;
-          [@key "userReidentificationIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
       permissionElementIssueDetails : PermissionElementIssueDetails.t option;
@@ -6555,78 +6514,6 @@ end = struct
        registrations being ignored."]
   end
 
-  and UserReidentificationIssueType : sig
-    type _userreidentificationissuetype =
-      [ `BlockedFrameNavigation | `BlockedSubresource | `NoisedCanvasReadback ]
-
-    val _userreidentificationissuetype_of_yojson :
-      Yojson.Basic.t -> _userreidentificationissuetype
-
-    val yojson_of__userreidentificationissuetype :
-      _userreidentificationissuetype -> Yojson.Basic.t
-
-    type t = _userreidentificationissuetype
-    [@@deriving yojson] [@@ocaml.doc "No description provided"]
-  end = struct
-    type _userreidentificationissuetype =
-      [ `BlockedFrameNavigation | `BlockedSubresource | `NoisedCanvasReadback ]
-
-    let _userreidentificationissuetype_of_yojson = function
-      | `String "BlockedFrameNavigation" -> `BlockedFrameNavigation
-      | `String "BlockedSubresource" -> `BlockedSubresource
-      | `String "NoisedCanvasReadback" -> `NoisedCanvasReadback
-      | `String s -> failwith ("unknown enum: " ^ s)
-      | _ -> failwith "unknown enum type"
-
-    let yojson_of__userreidentificationissuetype = function
-      | `BlockedFrameNavigation -> `String "BlockedFrameNavigation"
-      | `BlockedSubresource -> `String "BlockedSubresource"
-      | `NoisedCanvasReadback -> `String "NoisedCanvasReadback"
-
-    type t = _userreidentificationissuetype
-    [@@deriving yojson] [@@ocaml.doc "No description provided"]
-  end
-
-  and UserReidentificationIssueDetails : sig
-    type t = {
-      type_ : UserReidentificationIssueType.t;
-          [@key "type"] [@ocaml.doc "No description provided"]
-      request : AffectedRequest.t option;
-          [@key "request"]
-          [@yojson.option]
-          [@ocaml.doc
-            "Applies to BlockedFrameNavigation and BlockedSubresource issue \
-             types."]
-      sourceCodeLocation : SourceCodeLocation.t option;
-          [@key "sourceCodeLocation"]
-          [@yojson.option]
-          [@ocaml.doc "Applies to NoisedCanvasReadback issue type."]
-    }
-    [@@deriving yojson]
-    [@@ocaml.doc
-      "This issue warns about uses of APIs that may be considered misuse to\n\
-       re-identify users."]
-  end = struct
-    type t = {
-      type_ : UserReidentificationIssueType.t;
-          [@key "type"] [@ocaml.doc "No description provided"]
-      request : AffectedRequest.t option;
-          [@key "request"]
-          [@yojson.option]
-          [@ocaml.doc
-            "Applies to BlockedFrameNavigation and BlockedSubresource issue \
-             types."]
-      sourceCodeLocation : SourceCodeLocation.t option;
-          [@key "sourceCodeLocation"]
-          [@yojson.option]
-          [@ocaml.doc "Applies to NoisedCanvasReadback issue type."]
-    }
-    [@@deriving yojson]
-    [@@ocaml.doc
-      "This issue warns about uses of APIs that may be considered misuse to\n\
-       re-identify users."]
-  end
-
   and PermissionElementIssueType : sig
     type _permissionelementissuetype =
       [ `InvalidType
@@ -7294,7 +7181,6 @@ end = struct
       | `SRIMessageSignatureIssue
       | `UnencodedDigestIssue
       | `ConnectionAllowlistIssue
-      | `UserReidentificationIssue
       | `PermissionElementIssue
       | `PerformanceIssue
       | `SelectivePermissionsInterventionIssue
@@ -7340,7 +7226,6 @@ end = struct
       | `SRIMessageSignatureIssue
       | `UnencodedDigestIssue
       | `ConnectionAllowlistIssue
-      | `UserReidentificationIssue
       | `PermissionElementIssue
       | `PerformanceIssue
       | `SelectivePermissionsInterventionIssue
@@ -7378,7 +7263,6 @@ end = struct
       | `String "SRIMessageSignatureIssue" -> `SRIMessageSignatureIssue
       | `String "UnencodedDigestIssue" -> `UnencodedDigestIssue
       | `String "ConnectionAllowlistIssue" -> `ConnectionAllowlistIssue
-      | `String "UserReidentificationIssue" -> `UserReidentificationIssue
       | `String "PermissionElementIssue" -> `PermissionElementIssue
       | `String "PerformanceIssue" -> `PerformanceIssue
       | `String "SelectivePermissionsInterventionIssue" ->
@@ -7421,7 +7305,6 @@ end = struct
       | `SRIMessageSignatureIssue -> `String "SRIMessageSignatureIssue"
       | `UnencodedDigestIssue -> `String "UnencodedDigestIssue"
       | `ConnectionAllowlistIssue -> `String "ConnectionAllowlistIssue"
-      | `UserReidentificationIssue -> `String "UserReidentificationIssue"
       | `PermissionElementIssue -> `String "PermissionElementIssue"
       | `PerformanceIssue -> `String "PerformanceIssue"
       | `SelectivePermissionsInterventionIssue ->
@@ -7547,11 +7430,6 @@ end = struct
       connectionAllowlistIssueDetails :
         ConnectionAllowlistIssueDetails.t option;
           [@key "connectionAllowlistIssueDetails"]
-          [@yojson.option]
-          [@ocaml.doc "No description provided"]
-      userReidentificationIssueDetails :
-        UserReidentificationIssueDetails.t option;
-          [@key "userReidentificationIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
       permissionElementIssueDetails : PermissionElementIssueDetails.t option;
@@ -7704,11 +7582,6 @@ end = struct
       connectionAllowlistIssueDetails :
         ConnectionAllowlistIssueDetails.t option;
           [@key "connectionAllowlistIssueDetails"]
-          [@yojson.option]
-          [@ocaml.doc "No description provided"]
-      userReidentificationIssueDetails :
-        UserReidentificationIssueDetails.t option;
-          [@key "userReidentificationIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
       permissionElementIssueDetails : PermissionElementIssueDetails.t option;
@@ -22139,7 +22012,8 @@ and Network : sig
       | `FederatedRegistrationRedirected
       | `CrossSiteRefreshSessionConfig
       | `PreProvisionedKeyInUse
-      | `PreProvisionedKeyDeletedDuringRegistration ]
+      | `PreProvisionedKeyDeletedDuringRegistration
+      | `CrossSiteRegistrationSessionConfig ]
 
     val _deviceboundsessionfetchresult_of_yojson :
       Yojson.Basic.t -> _deviceboundsessionfetchresult
@@ -26778,7 +26652,8 @@ end = struct
       | `FederatedRegistrationRedirected
       | `CrossSiteRefreshSessionConfig
       | `PreProvisionedKeyInUse
-      | `PreProvisionedKeyDeletedDuringRegistration ]
+      | `PreProvisionedKeyDeletedDuringRegistration
+      | `CrossSiteRegistrationSessionConfig ]
 
     val _deviceboundsessionfetchresult_of_yojson :
       Yojson.Basic.t -> _deviceboundsessionfetchresult
@@ -26871,7 +26746,8 @@ end = struct
       | `FederatedRegistrationRedirected
       | `CrossSiteRefreshSessionConfig
       | `PreProvisionedKeyInUse
-      | `PreProvisionedKeyDeletedDuringRegistration ]
+      | `PreProvisionedKeyDeletedDuringRegistration
+      | `CrossSiteRegistrationSessionConfig ]
 
     let _deviceboundsessionfetchresult_of_yojson = function
       | `String "Success" -> `Success
@@ -26987,6 +26863,8 @@ end = struct
       | `String "PreProvisionedKeyInUse" -> `PreProvisionedKeyInUse
       | `String "PreProvisionedKeyDeletedDuringRegistration" ->
           `PreProvisionedKeyDeletedDuringRegistration
+      | `String "CrossSiteRegistrationSessionConfig" ->
+          `CrossSiteRegistrationSessionConfig
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -27104,6 +26982,8 @@ end = struct
       | `PreProvisionedKeyInUse -> `String "PreProvisionedKeyInUse"
       | `PreProvisionedKeyDeletedDuringRegistration ->
           `String "PreProvisionedKeyDeletedDuringRegistration"
+      | `CrossSiteRegistrationSessionConfig ->
+          `String "CrossSiteRegistrationSessionConfig"
 
     type t = _deviceboundsessionfetchresult
     [@@deriving yojson]
