@@ -38118,6 +38118,17 @@ and SystemInfo : sig
     }
     [@@deriving yojson] [@@ocaml.doc "Represents process info."]
   end
+
+  and ScrollbarType : sig
+    type _scrollbartype = [ `overlay | `classic | `default ]
+
+    val _scrollbartype_of_yojson : Yojson.Basic.t -> _scrollbartype
+    val yojson_of__scrollbartype : _scrollbartype -> Yojson.Basic.t
+
+    type t = _scrollbartype
+    [@@deriving yojson]
+    [@@ocaml.doc "Scrollbar type of `Emulation.setDeviceMetricsOverride`."]
+  end
 end = struct
   module rec GPUDevice : sig
     type t = {
@@ -38433,6 +38444,35 @@ end = struct
              process since the process start."]
     }
     [@@deriving yojson] [@@ocaml.doc "Represents process info."]
+  end
+
+  and ScrollbarType : sig
+    type _scrollbartype = [ `overlay | `classic | `default ]
+
+    val _scrollbartype_of_yojson : Yojson.Basic.t -> _scrollbartype
+    val yojson_of__scrollbartype : _scrollbartype -> Yojson.Basic.t
+
+    type t = _scrollbartype
+    [@@deriving yojson]
+    [@@ocaml.doc "Scrollbar type of `Emulation.setDeviceMetricsOverride`."]
+  end = struct
+    type _scrollbartype = [ `overlay | `classic | `default ]
+
+    let _scrollbartype_of_yojson = function
+      | `String "overlay" -> `overlay
+      | `String "classic" -> `classic
+      | `String "default" -> `default
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of__scrollbartype = function
+      | `overlay -> `String "overlay"
+      | `classic -> `String "classic"
+      | `default -> `String "default"
+
+    type t = _scrollbartype
+    [@@deriving yojson]
+    [@@ocaml.doc "Scrollbar type of `Emulation.setDeviceMetricsOverride`."]
   end
 end
 

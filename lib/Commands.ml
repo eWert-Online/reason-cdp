@@ -27707,12 +27707,41 @@ iframes, shadow DOM, external resources, and element-inline styles. |desc}]
                ContentSecurityPolicy object. The change takes effect on \
                subsequent\n\
                navigations when a new window context is created."]
+        sandboxWorld : bool option;
+            [@key "sandboxWorld"]
+            [@yojson.option]
+            [@ocaml.doc
+              "If true, creates a sandbox world instead of a regular isolated \
+               world.\n\
+               This parameter is a prototype.\n\
+               The global object of a sandbox world is a plain object. It has \
+               the\n\
+               ECMAScript built-ins, `console`, and a `document` property. \
+               `document` is\n\
+               a read-only view of the DOM of the main world. The world has no \
+               `window`,\n\
+               no other Web API, and no network access.\n\
+               Each call creates a new world. The command fails if \
+               `grantUniveralAccess`\n\
+               is true or if `contentSecurityPolicy` is set.\n\
+               `Runtime.executionContextCreated` reports the world with \
+               `auxData.type`\n\
+               equal to `sandbox`.\n\
+               A navigation that creates a new window destroys the world. The \
+               client\n\
+               must then create the world again."]
       }
       [@@deriving yojson]
 
       let make ~frameId ?worldName ?grantUniveralAccess ?contentSecurityPolicy
-          () =
-        { frameId; worldName; grantUniveralAccess; contentSecurityPolicy }
+          ?sandboxWorld () =
+        {
+          frameId;
+          worldName;
+          grantUniveralAccess;
+          contentSecurityPolicy;
+          sandboxWorld;
+        }
     end
 
     module Request = struct
@@ -35636,6 +35665,60 @@ module SystemInfo = struct
     end
   end
   [@@ocaml.doc {desc|Returns information about the feature state. |desc}]
+
+  module GetSupportedScrollbarTypes = struct
+    module Response : sig
+      type result = {
+        scrollbarTypes : Types.SystemInfo.ScrollbarType.t list;
+            [@key "scrollbarTypes"] [@ocaml.doc "No description provided"]
+      }
+
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = {
+        scrollbarTypes : Types.SystemInfo.ScrollbarType.t list;
+            [@key "scrollbarTypes"] [@ocaml.doc "No description provided"]
+      }
+      [@@deriving yojson]
+
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId id =
+        { id; method_ = "SystemInfo.getSupportedScrollbarTypes"; sessionId }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Returns the scrollbar types that `Emulation.setDeviceMetricsOverride`
+supports on this platform. |desc}]
 
   module GetProcessInfo = struct
     module Response : sig
