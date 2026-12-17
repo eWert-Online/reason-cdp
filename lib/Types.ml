@@ -2450,6 +2450,7 @@ and Audits : sig
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
+      | `AdScriptMainFrameNavigation
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -2490,6 +2491,10 @@ and Audits : sig
           [@ocaml.doc "No description provided"]
       request : AffectedRequest.t option;
           [@key "request"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
@@ -5147,6 +5152,7 @@ end = struct
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
+      | `AdScriptMainFrameNavigation
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -5180,6 +5186,7 @@ end = struct
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
+      | `AdScriptMainFrameNavigation
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -5212,6 +5219,7 @@ end = struct
       | `String "NavigationEntryMarkedSkippable" ->
           `NavigationEntryMarkedSkippable
       | `String "BackUINavigationWouldSkipAd" -> `BackUINavigationWouldSkipAd
+      | `String "AdScriptMainFrameNavigation" -> `AdScriptMainFrameNavigation
       | `String "AutofillAndManualTextPolicyControlledFeaturesInfo" ->
           `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `String "AutofillPolicyControlledFeatureInfo" ->
@@ -5255,6 +5263,7 @@ end = struct
       | `NavigationEntryMarkedSkippable ->
           `String "NavigationEntryMarkedSkippable"
       | `BackUINavigationWouldSkipAd -> `String "BackUINavigationWouldSkipAd"
+      | `AdScriptMainFrameNavigation -> `String "AdScriptMainFrameNavigation"
       | `AutofillAndManualTextPolicyControlledFeaturesInfo ->
           `String "AutofillAndManualTextPolicyControlledFeaturesInfo"
       | `AutofillPolicyControlledFeatureInfo ->
@@ -5300,6 +5309,10 @@ end = struct
           [@key "request"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
     }
     [@@deriving yojson]
     [@@ocaml.doc
@@ -5324,6 +5337,10 @@ end = struct
           [@ocaml.doc "No description provided"]
       request : AffectedRequest.t option;
           [@key "request"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }

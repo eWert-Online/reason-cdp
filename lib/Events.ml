@@ -2966,6 +2966,13 @@ module Overlay = struct
     type result = {
       backendNodeId : Types.DOM.BackendNodeId.t;
           [@key "backendNodeId"] [@ocaml.doc "Id of the node to inspect."]
+      modifiers : Types.number option;
+          [@key "modifiers"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Bit field representing pressed modifier keys. Alt=1, Ctrl=2, \
+             Meta/Command=4, Shift=8.\n\
+             Omitted when inspection is not triggered by an input event."]
     }
     [@@deriving yojson]
 
