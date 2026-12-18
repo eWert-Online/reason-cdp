@@ -2459,7 +2459,8 @@ and Audits : sig
       | `FormModelContextMissingToolDescription
       | `FormModelContextRequiredParameterMissingName
       | `FormModelContextParameterMissingName
-      | `GeolocationPromptWithoutUserGesture ]
+      | `GeolocationPromptWithoutUserGesture
+      | `InterestForOnPopoverInvoker ]
 
     val _genericissueerrortype_of_yojson :
       Yojson.Basic.t -> _genericissueerrortype
@@ -5161,7 +5162,8 @@ end = struct
       | `FormModelContextMissingToolDescription
       | `FormModelContextRequiredParameterMissingName
       | `FormModelContextParameterMissingName
-      | `GeolocationPromptWithoutUserGesture ]
+      | `GeolocationPromptWithoutUserGesture
+      | `InterestForOnPopoverInvoker ]
 
     val _genericissueerrortype_of_yojson :
       Yojson.Basic.t -> _genericissueerrortype
@@ -5195,7 +5197,8 @@ end = struct
       | `FormModelContextMissingToolDescription
       | `FormModelContextRequiredParameterMissingName
       | `FormModelContextParameterMissingName
-      | `GeolocationPromptWithoutUserGesture ]
+      | `GeolocationPromptWithoutUserGesture
+      | `InterestForOnPopoverInvoker ]
 
     let _genericissueerrortype_of_yojson = function
       | `String "FormLabelForNameError" -> `FormLabelForNameError
@@ -5238,6 +5241,7 @@ end = struct
           `FormModelContextParameterMissingName
       | `String "GeolocationPromptWithoutUserGesture" ->
           `GeolocationPromptWithoutUserGesture
+      | `String "InterestForOnPopoverInvoker" -> `InterestForOnPopoverInvoker
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -5282,6 +5286,7 @@ end = struct
           `String "FormModelContextParameterMissingName"
       | `GeolocationPromptWithoutUserGesture ->
           `String "GeolocationPromptWithoutUserGesture"
+      | `InterestForOnPopoverInvoker -> `String "InterestForOnPopoverInvoker"
 
     type t = _genericissueerrortype
     [@@deriving yojson] [@@ocaml.doc "No description provided"]
