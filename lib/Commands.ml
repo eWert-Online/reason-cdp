@@ -4020,14 +4020,18 @@ Registration failures are reported as errors. |desc}]
             [@ocaml.doc
               "The window contents width in DIP. Assumes current width if \
                omitted.\n\
-               Must be specified if 'height' is omitted."]
+               Must be specified if 'height' is omitted. Must be between 1 and \
+               131072,\n\
+               and width * height must not exceed 268435456."]
         height : Types.number option;
             [@key "height"]
             [@yojson.option]
             [@ocaml.doc
               "The window contents height in DIP. Assumes current height if \
                omitted.\n\
-               Must be specified if 'width' is omitted."]
+               Must be specified if 'width' is omitted. Must be between 1 and \
+               131072,\n\
+               and width * height must not exceed 268435456."]
       }
       [@@deriving yojson]
 
@@ -16221,24 +16225,35 @@ whereas in headless mode, a virtual headless screen configuration is provided in
       type t = {
         left : Types.number;
             [@key "left"]
-            [@ocaml.doc "Offset of the left edge of the screen in pixels."]
+            [@ocaml.doc
+              "Offset of the left edge of the screen in pixels.\n\
+               Must be between -10000000 and 10000000."]
         top : Types.number;
             [@key "top"]
-            [@ocaml.doc "Offset of the top edge of the screen in pixels."]
+            [@ocaml.doc
+              "Offset of the top edge of the screen in pixels.\n\
+               Must be between -10000000 and 10000000."]
         width : Types.number;
-            [@key "width"] [@ocaml.doc "The width of the screen in pixels."]
+            [@key "width"]
+            [@ocaml.doc
+              "The width of the screen in pixels. Must be between 1 and 16384."]
         height : Types.number;
-            [@key "height"] [@ocaml.doc "The height of the screen in pixels."]
+            [@key "height"]
+            [@ocaml.doc
+              "The height of the screen in pixels. Must be between 1 and 16384."]
         workAreaInsets : Types.Emulation.WorkAreaInsets.t option;
             [@key "workAreaInsets"]
             [@yojson.option]
             [@ocaml.doc
-              "Specifies the screen's work area. Default is entire screen."]
+              "Specifies the screen's work area. Default is entire screen.\n\
+               Inset values must be between 0 and 16384 and leave a non-empty \
+               work area."]
         devicePixelRatio : Types.number option;
             [@key "devicePixelRatio"]
             [@yojson.option]
             [@ocaml.doc
-              "Specifies the screen's device pixel ratio. Default is 1."]
+              "Specifies the screen's device pixel ratio. Default is 1.\n\
+               Must be between 0.5 and 100 (integral on macOS)."]
         rotation : Types.number option;
             [@key "rotation"]
             [@yojson.option]
@@ -16341,27 +16356,38 @@ whereas in headless mode, a virtual headless screen configuration is provided in
         left : Types.number option;
             [@key "left"]
             [@yojson.option]
-            [@ocaml.doc "Offset of the left edge of the screen in pixels."]
+            [@ocaml.doc
+              "Offset of the left edge of the screen in pixels.\n\
+               Must be between -10000000 and 10000000."]
         top : Types.number option;
             [@key "top"]
             [@yojson.option]
-            [@ocaml.doc "Offset of the top edge of the screen in pixels."]
+            [@ocaml.doc
+              "Offset of the top edge of the screen in pixels.\n\
+               Must be between -10000000 and 10000000."]
         width : Types.number option;
             [@key "width"]
             [@yojson.option]
-            [@ocaml.doc "The width of the screen in pixels."]
+            [@ocaml.doc
+              "The width of the screen in pixels. Must be between 1 and 16384."]
         height : Types.number option;
             [@key "height"]
             [@yojson.option]
-            [@ocaml.doc "The height of the screen in pixels."]
+            [@ocaml.doc
+              "The height of the screen in pixels. Must be between 1 and 16384."]
         workAreaInsets : Types.Emulation.WorkAreaInsets.t option;
             [@key "workAreaInsets"]
             [@yojson.option]
-            [@ocaml.doc "Specifies the screen's work area."]
+            [@ocaml.doc
+              "Specifies the screen's work area.\n\
+               Inset values must be between 0 and 16384 and leave a non-empty \
+               work area."]
         devicePixelRatio : Types.number option;
             [@key "devicePixelRatio"]
             [@yojson.option]
-            [@ocaml.doc "Specifies the screen's device pixel ratio."]
+            [@ocaml.doc
+              "Specifies the screen's device pixel ratio.\n\
+               Must be between 0.5 and 100 (integral on macOS)."]
         rotation : Types.number option;
             [@key "rotation"]
             [@yojson.option]
@@ -36361,25 +36387,31 @@ one. |desc}]
             [@yojson.option]
             [@ocaml.doc
               "Frame left origin in DIP (requires newWindow to be true or \
-               headless shell)."]
+               headless shell).\n\
+               Must be between -10000000 and 10000000."]
         top : Types.number option;
             [@key "top"]
             [@yojson.option]
             [@ocaml.doc
               "Frame top origin in DIP (requires newWindow to be true or \
-               headless shell)."]
+               headless shell).\n\
+               Must be between -10000000 and 10000000."]
         width : Types.number option;
             [@key "width"]
             [@yojson.option]
             [@ocaml.doc
               "Frame width in DIP (requires newWindow to be true or headless \
-               shell)."]
+               shell).\n\
+               Must be between 0 and 131072, and width * height must not \
+               exceed 268435456."]
         height : Types.number option;
             [@key "height"]
             [@yojson.option]
             [@ocaml.doc
               "Frame height in DIP (requires newWindow to be true or headless \
-               shell)."]
+               shell).\n\
+               Must be between 0 and 131072, and width * height must not \
+               exceed 268435456."]
         windowState : Types.Target.WindowState.t option;
             [@key "windowState"]
             [@yojson.option]

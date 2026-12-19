@@ -3157,7 +3157,9 @@ and Audits : sig
       | `InsufficientDiskSpace
       | `LanguagePackLimitExceeded
       | `ServiceLimitExceeded
-      | `InitializationFailed ]
+      | `InitializationFailed
+      | `DisabledByUserSetting
+      | `ModelNotAvailable ]
 
     val _builtinaiissuereason_of_yojson :
       Yojson.Basic.t -> _builtinaiissuereason
@@ -7050,7 +7052,9 @@ end = struct
       | `InsufficientDiskSpace
       | `LanguagePackLimitExceeded
       | `ServiceLimitExceeded
-      | `InitializationFailed ]
+      | `InitializationFailed
+      | `DisabledByUserSetting
+      | `ModelNotAvailable ]
 
     val _builtinaiissuereason_of_yojson :
       Yojson.Basic.t -> _builtinaiissuereason
@@ -7074,7 +7078,9 @@ end = struct
       | `InsufficientDiskSpace
       | `LanguagePackLimitExceeded
       | `ServiceLimitExceeded
-      | `InitializationFailed ]
+      | `InitializationFailed
+      | `DisabledByUserSetting
+      | `ModelNotAvailable ]
 
     let _builtinaiissuereason_of_yojson = function
       | `String "UnsupportedLanguage" -> `UnsupportedLanguage
@@ -7089,6 +7095,8 @@ end = struct
       | `String "LanguagePackLimitExceeded" -> `LanguagePackLimitExceeded
       | `String "ServiceLimitExceeded" -> `ServiceLimitExceeded
       | `String "InitializationFailed" -> `InitializationFailed
+      | `String "DisabledByUserSetting" -> `DisabledByUserSetting
+      | `String "ModelNotAvailable" -> `ModelNotAvailable
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -7105,6 +7113,8 @@ end = struct
       | `LanguagePackLimitExceeded -> `String "LanguagePackLimitExceeded"
       | `ServiceLimitExceeded -> `String "ServiceLimitExceeded"
       | `InitializationFailed -> `String "InitializationFailed"
+      | `DisabledByUserSetting -> `String "DisabledByUserSetting"
+      | `ModelNotAvailable -> `String "ModelNotAvailable"
 
     type t = _builtinaiissuereason
     [@@deriving yojson]
@@ -8728,21 +8738,26 @@ and Browser : sig
           [@yojson.option]
           [@ocaml.doc
             "The offset from the left edge of the screen to the window in \
-             pixels."]
+             pixels.\n\
+             Must be between -10000000 and 10000000."]
       top : number option;
           [@key "top"]
           [@yojson.option]
           [@ocaml.doc
-            "The offset from the top edge of the screen to the window in \
-             pixels."]
+            "The offset from the top edge of the screen to the window in pixels.\n\
+             Must be between -10000000 and 10000000."]
       width : number option;
           [@key "width"]
           [@yojson.option]
-          [@ocaml.doc "The window width in pixels."]
+          [@ocaml.doc
+            "The window width in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       height : number option;
           [@key "height"]
           [@yojson.option]
-          [@ocaml.doc "The window height in pixels."]
+          [@ocaml.doc
+            "The window height in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       windowState : WindowState.t option;
           [@key "windowState"]
           [@yojson.option]
@@ -8931,21 +8946,26 @@ end = struct
           [@yojson.option]
           [@ocaml.doc
             "The offset from the left edge of the screen to the window in \
-             pixels."]
+             pixels.\n\
+             Must be between -10000000 and 10000000."]
       top : number option;
           [@key "top"]
           [@yojson.option]
           [@ocaml.doc
-            "The offset from the top edge of the screen to the window in \
-             pixels."]
+            "The offset from the top edge of the screen to the window in pixels.\n\
+             Must be between -10000000 and 10000000."]
       width : number option;
           [@key "width"]
           [@yojson.option]
-          [@ocaml.doc "The window width in pixels."]
+          [@ocaml.doc
+            "The window width in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       height : number option;
           [@key "height"]
           [@yojson.option]
-          [@ocaml.doc "The window height in pixels."]
+          [@ocaml.doc
+            "The window height in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       windowState : WindowState.t option;
           [@key "windowState"]
           [@yojson.option]
@@ -8959,21 +8979,26 @@ end = struct
           [@yojson.option]
           [@ocaml.doc
             "The offset from the left edge of the screen to the window in \
-             pixels."]
+             pixels.\n\
+             Must be between -10000000 and 10000000."]
       top : number option;
           [@key "top"]
           [@yojson.option]
           [@ocaml.doc
-            "The offset from the top edge of the screen to the window in \
-             pixels."]
+            "The offset from the top edge of the screen to the window in pixels.\n\
+             Must be between -10000000 and 10000000."]
       width : number option;
           [@key "width"]
           [@yojson.option]
-          [@ocaml.doc "The window width in pixels."]
+          [@ocaml.doc
+            "The window width in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       height : number option;
           [@key "height"]
           [@yojson.option]
-          [@ocaml.doc "The window height in pixels."]
+          [@ocaml.doc
+            "The window height in pixels. Must be between 0 and 131072, and\n\
+             width * height must not exceed 268435456."]
       windowState : WindowState.t option;
           [@key "windowState"]
           [@yojson.option]
@@ -20892,8 +20917,8 @@ and Network : sig
             "Cookie expiration date as the number of seconds since the UNIX \
              epoch.\n\
              The value is set to -1 if the expiry date is not set.\n\
-             The value can be null for values that cannot be represented in\n\
-             JSON (\194\177Inf)."]
+             The value is set to 0 for cookies with the earliest representable\n\
+             expiration time (e.g. Max-Age <= 0)."]
       size : number; [@key "size"] [@ocaml.doc "Cookie size."]
       httpOnly : bool;
           [@key "httpOnly"] [@ocaml.doc "True if cookie is http-only."]
@@ -24351,8 +24376,8 @@ end = struct
             "Cookie expiration date as the number of seconds since the UNIX \
              epoch.\n\
              The value is set to -1 if the expiry date is not set.\n\
-             The value can be null for values that cannot be represented in\n\
-             JSON (\194\177Inf)."]
+             The value is set to 0 for cookies with the earliest representable\n\
+             expiration time (e.g. Max-Age <= 0)."]
       size : number; [@key "size"] [@ocaml.doc "Cookie size."]
       httpOnly : bool;
           [@key "httpOnly"] [@ocaml.doc "True if cookie is http-only."]
@@ -24397,8 +24422,8 @@ end = struct
             "Cookie expiration date as the number of seconds since the UNIX \
              epoch.\n\
              The value is set to -1 if the expiry date is not set.\n\
-             The value can be null for values that cannot be represented in\n\
-             JSON (\194\177Inf)."]
+             The value is set to 0 for cookies with the earliest representable\n\
+             expiration time (e.g. Max-Age <= 0)."]
       size : number; [@key "size"] [@ocaml.doc "Cookie size."]
       httpOnly : bool;
           [@key "httpOnly"] [@ocaml.doc "True if cookie is http-only."]
