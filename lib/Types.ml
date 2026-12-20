@@ -3046,6 +3046,32 @@ and Audits : sig
        Install operation."]
   end
 
+  and HapticsIssueReason : sig
+    type _hapticsissuereason =
+      [ `PermissionsPolicyBlocked | `UserActivationRequired ]
+
+    val _hapticsissuereason_of_yojson : Yojson.Basic.t -> _hapticsissuereason
+    val yojson_of__hapticsissuereason : _hapticsissuereason -> Yojson.Basic.t
+
+    type t = _hapticsissuereason
+    [@@deriving yojson] [@@ocaml.doc "Why a Web Haptics request was rejected."]
+  end
+
+  and HapticsIssueDetails : sig
+    type t = {
+      reason : HapticsIssueReason.t;
+          [@key "reason"] [@ocaml.doc "No description provided"]
+      frame : AffectedFrame.t;
+          [@key "frame"] [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc "Supplied for renderer-side rejections."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "Reports why a web Haptics request was rejected."]
+  end
+
   and SelectivePermissionsInterventionIssueDetails : sig
     type t = {
       apiName : string;
@@ -3240,7 +3266,8 @@ and Audits : sig
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
       | `WebMCPToolRejectionIssue
-      | `BuiltInAIIssue ]
+      | `BuiltInAIIssue
+      | `HapticsIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -3397,6 +3424,10 @@ and Audits : sig
           [@ocaml.doc "No description provided"]
       builtInAIIssueDetails : BuiltInAIIssueDetails.t option;
           [@key "builtInAIIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      hapticsIssueDetails : HapticsIssueDetails.t option;
+          [@key "hapticsIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
@@ -6828,6 +6859,61 @@ end = struct
        Install operation."]
   end
 
+  and HapticsIssueReason : sig
+    type _hapticsissuereason =
+      [ `PermissionsPolicyBlocked | `UserActivationRequired ]
+
+    val _hapticsissuereason_of_yojson : Yojson.Basic.t -> _hapticsissuereason
+    val yojson_of__hapticsissuereason : _hapticsissuereason -> Yojson.Basic.t
+
+    type t = _hapticsissuereason
+    [@@deriving yojson] [@@ocaml.doc "Why a Web Haptics request was rejected."]
+  end = struct
+    type _hapticsissuereason =
+      [ `PermissionsPolicyBlocked | `UserActivationRequired ]
+
+    let _hapticsissuereason_of_yojson = function
+      | `String "PermissionsPolicyBlocked" -> `PermissionsPolicyBlocked
+      | `String "UserActivationRequired" -> `UserActivationRequired
+      | `String s -> failwith ("unknown enum: " ^ s)
+      | _ -> failwith "unknown enum type"
+
+    let yojson_of__hapticsissuereason = function
+      | `PermissionsPolicyBlocked -> `String "PermissionsPolicyBlocked"
+      | `UserActivationRequired -> `String "UserActivationRequired"
+
+    type t = _hapticsissuereason
+    [@@deriving yojson] [@@ocaml.doc "Why a Web Haptics request was rejected."]
+  end
+
+  and HapticsIssueDetails : sig
+    type t = {
+      reason : HapticsIssueReason.t;
+          [@key "reason"] [@ocaml.doc "No description provided"]
+      frame : AffectedFrame.t;
+          [@key "frame"] [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc "Supplied for renderer-side rejections."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "Reports why a web Haptics request was rejected."]
+  end = struct
+    type t = {
+      reason : HapticsIssueReason.t;
+          [@key "reason"] [@ocaml.doc "No description provided"]
+      frame : AffectedFrame.t;
+          [@key "frame"] [@ocaml.doc "No description provided"]
+      sourceCodeLocation : SourceCodeLocation.t option;
+          [@key "sourceCodeLocation"]
+          [@yojson.option]
+          [@ocaml.doc "Supplied for renderer-side rejections."]
+    }
+    [@@deriving yojson]
+    [@@ocaml.doc "Reports why a web Haptics request was rejected."]
+  end
+
   and SelectivePermissionsInterventionIssueDetails : sig
     type t = {
       apiName : string;
@@ -7221,7 +7307,8 @@ end = struct
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
       | `WebMCPToolRejectionIssue
-      | `BuiltInAIIssue ]
+      | `BuiltInAIIssue
+      | `HapticsIssue ]
 
     val _inspectorissuecode_of_yojson : Yojson.Basic.t -> _inspectorissuecode
     val yojson_of__inspectorissuecode : _inspectorissuecode -> Yojson.Basic.t
@@ -7266,7 +7353,8 @@ end = struct
       | `WebInstallIssue
       | `ViewportFitCoverMissingSafeAreaInsetTopIssue
       | `WebMCPToolRejectionIssue
-      | `BuiltInAIIssue ]
+      | `BuiltInAIIssue
+      | `HapticsIssue ]
 
     let _inspectorissuecode_of_yojson = function
       | `String "CookieIssue" -> `CookieIssue
@@ -7307,6 +7395,7 @@ end = struct
           `ViewportFitCoverMissingSafeAreaInsetTopIssue
       | `String "WebMCPToolRejectionIssue" -> `WebMCPToolRejectionIssue
       | `String "BuiltInAIIssue" -> `BuiltInAIIssue
+      | `String "HapticsIssue" -> `HapticsIssue
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
@@ -7349,6 +7438,7 @@ end = struct
           `String "ViewportFitCoverMissingSafeAreaInsetTopIssue"
       | `WebMCPToolRejectionIssue -> `String "WebMCPToolRejectionIssue"
       | `BuiltInAIIssue -> `String "BuiltInAIIssue"
+      | `HapticsIssue -> `String "HapticsIssue"
 
     type t = _inspectorissuecode
     [@@deriving yojson]
@@ -7504,6 +7594,10 @@ end = struct
           [@key "builtInAIIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
+      hapticsIssueDetails : HapticsIssueDetails.t option;
+          [@key "hapticsIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
     }
     [@@deriving yojson]
     [@@ocaml.doc
@@ -7654,6 +7748,10 @@ end = struct
           [@ocaml.doc "No description provided"]
       builtInAIIssueDetails : BuiltInAIIssueDetails.t option;
           [@key "builtInAIIssueDetails"]
+          [@yojson.option]
+          [@ocaml.doc "No description provided"]
+      hapticsIssueDetails : HapticsIssueDetails.t option;
+          [@key "hapticsIssueDetails"]
           [@yojson.option]
           [@ocaml.doc "No description provided"]
     }
