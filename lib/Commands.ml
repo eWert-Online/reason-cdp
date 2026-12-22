@@ -95,9 +95,9 @@ This turns on accessibility for the page, which can impact performance until acc
         nodes : Types.Accessibility.AXNode.t list;
             [@key "nodes"]
             [@ocaml.doc
-              "The `Accessibility.AXNode` for this DOM node, if it exists, \
-               plus its ancestors, siblings and\n\
-               children, if requested."]
+              "The `Accessibility.AXNode` for either the AXNode or DOM node, \
+               if it exists, plus its\n\
+               ancestors, siblings and children, if requested."]
       }
 
       type error = { code : int; message : string }
@@ -115,9 +115,9 @@ This turns on accessibility for the page, which can impact performance until acc
         nodes : Types.Accessibility.AXNode.t list;
             [@key "nodes"]
             [@ocaml.doc
-              "The `Accessibility.AXNode` for this DOM node, if it exists, \
-               plus its ancestors, siblings and\n\
-               children, if requested."]
+              "The `Accessibility.AXNode` for either the AXNode or DOM node, \
+               if it exists, plus its\n\
+               ancestors, siblings and children, if requested."]
       }
       [@@deriving yojson]
 
@@ -148,6 +148,19 @@ This turns on accessibility for the page, which can impact performance until acc
             [@ocaml.doc
               "Identifier of the backend node to get the partial accessibility \
                tree for."]
+        axNodeId : Types.Accessibility.AXNodeId.t option;
+            [@key "axNodeId"]
+            [@yojson.option]
+            [@ocaml.doc
+              "Identifier of the AXNode to get the partial accessibility tree \
+               for. Requires\n\
+               `Accessibility.enable`."]
+        frameId : Types.Page.FrameId.t option;
+            [@key "frameId"]
+            [@yojson.option]
+            [@ocaml.doc
+              "The frame in whose document the AXNode for `axNodeId` resides.\n\
+               If omitted, the root frame is used. Only used with `axNodeId`."]
         objectId : Types.Runtime.RemoteObjectId.t option;
             [@key "objectId"]
             [@yojson.option]
@@ -163,8 +176,9 @@ This turns on accessibility for the page, which can impact performance until acc
       }
       [@@deriving yojson]
 
-      let make ?nodeId ?backendNodeId ?objectId ?fetchRelatives () =
-        { nodeId; backendNodeId; objectId; fetchRelatives }
+      let make ?nodeId ?backendNodeId ?axNodeId ?frameId ?objectId
+          ?fetchRelatives () =
+        { nodeId; backendNodeId; axNodeId; frameId; objectId; fetchRelatives }
     end
 
     module Request = struct
@@ -182,7 +196,8 @@ This turns on accessibility for the page, which can impact performance until acc
     end
   end
   [@@ocaml.doc
-    {desc|Fetches the accessibility node and partial accessibility tree for this DOM node, if it exists. |desc}]
+    {desc|Fetches the accessibility node and partial accessibility tree for either the AXNode or
+DOM node, if it exists. |desc}]
 
   module GetFullAXTree = struct
     module Response : sig
