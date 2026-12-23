@@ -8641,6 +8641,123 @@ be called for that search. |desc}]
     {desc|Returns quads that describe node position on the page. This method
 might return multiple quads for inline nodes. |desc}]
 
+  module GetVisibleContentQuads = struct
+    module Response : sig
+      type result = {
+        quads : Types.DOM.Quad.t list;
+            [@key "quads"]
+            [@ocaml.doc
+              "Quads that describe the visible part of the element relative to\n\
+               viewport. Quads that are not visible or have no area are \
+               omitted. A\n\
+               partly visible quad that is not axis-aligned (for example, of a \
+               rotated\n\
+               element) is replaced with its bounding box clipped to the \
+               visible area.\n\
+               Empty for an element without a box of its own, such as one with\n\
+               `display: contents`."]
+        intersectionRatio : Types.number;
+            [@key "intersectionRatio"]
+            [@ocaml.doc
+              "Visible fraction of the element's border box, from 0 to 1, as\n\
+               IntersectionObserverEntry.intersectionRatio reports it for the \
+               implicit\n\
+               root. For an element without area, it is 1 if the element is \
+               inside the\n\
+               visible area and 0 otherwise."]
+      }
+
+      type error = { code : int; message : string }
+
+      type t = {
+        id : int;
+        error : error option;
+        sessionId : Types.Target.SessionID.t option;
+        result : result option;
+      }
+
+      val parse : string -> t
+    end = struct
+      type result = {
+        quads : Types.DOM.Quad.t list;
+            [@key "quads"]
+            [@ocaml.doc
+              "Quads that describe the visible part of the element relative to\n\
+               viewport. Quads that are not visible or have no area are \
+               omitted. A\n\
+               partly visible quad that is not axis-aligned (for example, of a \
+               rotated\n\
+               element) is replaced with its bounding box clipped to the \
+               visible area.\n\
+               Empty for an element without a box of its own, such as one with\n\
+               `display: contents`."]
+        intersectionRatio : Types.number;
+            [@key "intersectionRatio"]
+            [@ocaml.doc
+              "Visible fraction of the element's border box, from 0 to 1, as\n\
+               IntersectionObserverEntry.intersectionRatio reports it for the \
+               implicit\n\
+               root. For an element without area, it is 1 if the element is \
+               inside the\n\
+               visible area and 0 otherwise."]
+      }
+      [@@deriving yojson]
+
+      type error = { code : int; message : string } [@@deriving yojson]
+
+      type t = {
+        id : int;
+        error : error option; [@yojson.option]
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        result : result option; [@yojson.option]
+      }
+      [@@deriving yojson]
+
+      let parse response = response |> Yojson.Safe.from_string |> t_of_yojson
+    end
+
+    module Params = struct
+      type t = {
+        nodeId : Types.DOM.NodeId.t option;
+            [@key "nodeId"]
+            [@yojson.option]
+            [@ocaml.doc "Identifier of the node."]
+        backendNodeId : Types.DOM.BackendNodeId.t option;
+            [@key "backendNodeId"]
+            [@yojson.option]
+            [@ocaml.doc "Identifier of the backend node."]
+        objectId : Types.Runtime.RemoteObjectId.t option;
+            [@key "objectId"]
+            [@yojson.option]
+            [@ocaml.doc "JavaScript object id of the node wrapper."]
+      }
+      [@@deriving yojson]
+
+      let make ?nodeId ?backendNodeId ?objectId () =
+        { nodeId; backendNodeId; objectId }
+    end
+
+    module Request = struct
+      type t = {
+        id : int;
+        sessionId : Types.Target.SessionID.t option; [@yojson.option]
+        method_ : string; [@key "method"]
+        params : Params.t;
+      }
+      [@@deriving yojson]
+
+      let make ?sessionId ~params id =
+        { id; method_ = "DOM.getVisibleContentQuads"; sessionId; params }
+        |> yojson_of_t |> Yojson.Safe.to_string
+    end
+  end
+  [@@ocaml.doc
+    {desc|Returns quads that describe the visible part of an element, along with the
+visible fraction of the element. Visibility is computed as for an
+IntersectionObserver with the implicit root, so it accounts for overflow
+clips of ancestors, clip-path, iframes and the viewport, but not for other
+elements covering the element. Works for elements only, not for other nodes. |desc}]
+
   module GetDocument = struct
     module Response : sig
       type result = {

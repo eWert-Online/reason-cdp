@@ -2450,7 +2450,7 @@ and Audits : sig
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
-      | `AdScriptMainFrameNavigation
+      | `AdScriptMainFrameNavigationWithoutUserGesture
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -5186,7 +5186,7 @@ end = struct
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
-      | `AdScriptMainFrameNavigation
+      | `AdScriptMainFrameNavigationWithoutUserGesture
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -5221,7 +5221,7 @@ end = struct
       | `ResponseWasBlockedByORB
       | `NavigationEntryMarkedSkippable
       | `BackUINavigationWouldSkipAd
-      | `AdScriptMainFrameNavigation
+      | `AdScriptMainFrameNavigationWithoutUserGesture
       | `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `AutofillPolicyControlledFeatureInfo
       | `ManualTextPolicyControlledFeatureInfo
@@ -5255,7 +5255,8 @@ end = struct
       | `String "NavigationEntryMarkedSkippable" ->
           `NavigationEntryMarkedSkippable
       | `String "BackUINavigationWouldSkipAd" -> `BackUINavigationWouldSkipAd
-      | `String "AdScriptMainFrameNavigation" -> `AdScriptMainFrameNavigation
+      | `String "AdScriptMainFrameNavigationWithoutUserGesture" ->
+          `AdScriptMainFrameNavigationWithoutUserGesture
       | `String "AutofillAndManualTextPolicyControlledFeaturesInfo" ->
           `AutofillAndManualTextPolicyControlledFeaturesInfo
       | `String "AutofillPolicyControlledFeatureInfo" ->
@@ -5300,7 +5301,8 @@ end = struct
       | `NavigationEntryMarkedSkippable ->
           `String "NavigationEntryMarkedSkippable"
       | `BackUINavigationWouldSkipAd -> `String "BackUINavigationWouldSkipAd"
-      | `AdScriptMainFrameNavigation -> `String "AdScriptMainFrameNavigation"
+      | `AdScriptMainFrameNavigationWithoutUserGesture ->
+          `String "AdScriptMainFrameNavigationWithoutUserGesture"
       | `AutofillAndManualTextPolicyControlledFeaturesInfo ->
           `String "AutofillAndManualTextPolicyControlledFeaturesInfo"
       | `AutofillPolicyControlledFeatureInfo ->
@@ -29758,6 +29760,7 @@ and Page : sig
       | `media_playback_while_not_visible
       | `microphone
       | `midi
+      | `monetization
       | `on_device_speech_recognition
       | `otp_credentials
       | `payment
@@ -31157,6 +31160,7 @@ end = struct
       | `media_playback_while_not_visible
       | `microphone
       | `midi
+      | `monetization
       | `on_device_speech_recognition
       | `otp_credentials
       | `payment
@@ -31279,6 +31283,7 @@ end = struct
       | `media_playback_while_not_visible
       | `microphone
       | `midi
+      | `monetization
       | `on_device_speech_recognition
       | `otp_credentials
       | `payment
@@ -31391,6 +31396,7 @@ end = struct
           `media_playback_while_not_visible
       | `String "microphone" -> `microphone
       | `String "midi" -> `midi
+      | `String "monetization" -> `monetization
       | `String "on-device-speech-recognition" -> `on_device_speech_recognition
       | `String "otp-credentials" -> `otp_credentials
       | `String "payment" -> `payment
@@ -31507,6 +31513,7 @@ end = struct
           `String "media-playback-while-not-visible"
       | `microphone -> `String "microphone"
       | `midi -> `String "midi"
+      | `monetization -> `String "monetization"
       | `on_device_speech_recognition -> `String "on-device-speech-recognition"
       | `otp_credentials -> `String "otp-credentials"
       | `payment -> `String "payment"
@@ -40098,6 +40105,14 @@ and WebAuthn : sig
              state\n\
              (BS) flag set to this value. Defaults to false.\n\
              https://w3c.github.io/webauthn/#sctn-credential-backup"]
+      maximumCredentialCountPerRpAndUser : number option;
+          [@key "maximumCredentialCountPerRpAndUser"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Maximum number of resident credentials stored per (RP ID, user \
+             ID) pair.\n\
+             Must be at least 1. Defaults to 1.\n\
+             https://github.com/w3c/webauthn/pull/2475"]
     }
     [@@deriving yojson] [@@ocaml.doc "No description provided"]
   end
@@ -40393,6 +40408,14 @@ end = struct
              state\n\
              (BS) flag set to this value. Defaults to false.\n\
              https://w3c.github.io/webauthn/#sctn-credential-backup"]
+      maximumCredentialCountPerRpAndUser : number option;
+          [@key "maximumCredentialCountPerRpAndUser"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Maximum number of resident credentials stored per (RP ID, user \
+             ID) pair.\n\
+             Must be at least 1. Defaults to 1.\n\
+             https://github.com/w3c/webauthn/pull/2475"]
     }
     [@@deriving yojson] [@@ocaml.doc "No description provided"]
   end = struct
@@ -40497,6 +40520,14 @@ end = struct
              state\n\
              (BS) flag set to this value. Defaults to false.\n\
              https://w3c.github.io/webauthn/#sctn-credential-backup"]
+      maximumCredentialCountPerRpAndUser : number option;
+          [@key "maximumCredentialCountPerRpAndUser"]
+          [@yojson.option]
+          [@ocaml.doc
+            "Maximum number of resident credentials stored per (RP ID, user \
+             ID) pair.\n\
+             Must be at least 1. Defaults to 1.\n\
+             https://github.com/w3c/webauthn/pull/2475"]
     }
     [@@deriving yojson] [@@ocaml.doc "No description provided"]
   end
