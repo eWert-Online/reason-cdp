@@ -19296,7 +19296,7 @@ and Log : sig
     val _logentry_level_of_yojson : Yojson.Basic.t -> _logentry_level
     val yojson_of__logentry_level : _logentry_level -> Yojson.Basic.t
 
-    type _logentry_category = [ `cors ]
+    type _logentry_category = [ `cors | `fetch_4xx | `xhr_4xx ]
 
     val _logentry_category_of_yojson : Yojson.Basic.t -> _logentry_category
     val yojson_of__logentry_category : _logentry_category -> Yojson.Basic.t
@@ -19388,7 +19388,7 @@ end = struct
     val _logentry_level_of_yojson : Yojson.Basic.t -> _logentry_level
     val yojson_of__logentry_level : _logentry_level -> Yojson.Basic.t
 
-    type _logentry_category = [ `cors ]
+    type _logentry_category = [ `cors | `fetch_4xx | `xhr_4xx ]
 
     val _logentry_category_of_yojson : Yojson.Basic.t -> _logentry_category
     val yojson_of__logentry_category : _logentry_category -> Yojson.Basic.t
@@ -19493,14 +19493,19 @@ end = struct
       | `warning -> `String "warning"
       | `error -> `String "error"
 
-    type _logentry_category = [ `cors ]
+    type _logentry_category = [ `cors | `fetch_4xx | `xhr_4xx ]
 
     let _logentry_category_of_yojson = function
       | `String "cors" -> `cors
+      | `String "fetch-4xx" -> `fetch_4xx
+      | `String "xhr-4xx" -> `xhr_4xx
       | `String s -> failwith ("unknown enum: " ^ s)
       | _ -> failwith "unknown enum type"
 
-    let yojson_of__logentry_category = function `cors -> `String "cors"
+    let yojson_of__logentry_category = function
+      | `cors -> `String "cors"
+      | `fetch_4xx -> `String "fetch-4xx"
+      | `xhr_4xx -> `String "xhr-4xx"
 
     type t = {
       source : _logentry_source;
@@ -29780,7 +29785,7 @@ and Page : sig
       | `sub_apps
       | `summarizer
       | `sync_xhr
-      | `tools
+      | `tool_composition
       | `translator
       | `unbounded_element
       | `unload
@@ -31180,7 +31185,7 @@ end = struct
       | `sub_apps
       | `summarizer
       | `sync_xhr
-      | `tools
+      | `tool_composition
       | `translator
       | `unbounded_element
       | `unload
@@ -31303,7 +31308,7 @@ end = struct
       | `sub_apps
       | `summarizer
       | `sync_xhr
-      | `tools
+      | `tool_composition
       | `translator
       | `unbounded_element
       | `unload
@@ -31418,7 +31423,7 @@ end = struct
       | `String "sub-apps" -> `sub_apps
       | `String "summarizer" -> `summarizer
       | `String "sync-xhr" -> `sync_xhr
-      | `String "tools" -> `tools
+      | `String "tool-composition" -> `tool_composition
       | `String "translator" -> `translator
       | `String "unbounded-element" -> `unbounded_element
       | `String "unload" -> `unload
@@ -31535,7 +31540,7 @@ end = struct
       | `sub_apps -> `String "sub-apps"
       | `summarizer -> `String "summarizer"
       | `sync_xhr -> `String "sync-xhr"
-      | `tools -> `String "tools"
+      | `tool_composition -> `String "tool-composition"
       | `translator -> `String "translator"
       | `unbounded_element -> `String "unbounded-element"
       | `unload -> `String "unload"
